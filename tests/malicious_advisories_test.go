@@ -58,7 +58,7 @@ INSERT INTO osv (osv_id, kind, summary, affected, aliases) VALUES
 CREATE TABLE package (
 	id uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
 	name varchar, language varchar, description varchar, homepage varchar, latest_version varchar,
-	versions jsonb, time timestamptz, keywords jsonb, source jsonb, license varchar, licenses jsonb, extra jsonb
+	versions jsonb, time timestamptz, fetched_at timestamptz, keywords jsonb, source jsonb, license varchar, licenses jsonb, extra jsonb
 );
 CREATE TABLE version (
 	id uuid PRIMARY KEY DEFAULT uuid_generate_v4(),
