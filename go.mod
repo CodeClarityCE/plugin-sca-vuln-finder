@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/CodeClarityCE/plugin-sbom-javascript v0.0.38-alpha
-	github.com/CodeClarityCE/service-knowledge v0.0.43-alpha
+	github.com/CodeClarityCE/service-knowledge v0.0.44-alpha
 	github.com/CodeClarityCE/utility-amqp-helper v0.0.25-alpha
 	github.com/CodeClarityCE/utility-boilerplates v0.0.21-alpha
 	github.com/CodeClarityCE/utility-node-semver v0.0.17-alpha
