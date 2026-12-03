@@ -72,13 +72,9 @@ func exceptionMatches(e vulnerabilityException, v vulnerabilityFinder.Vulnerabil
 	return false
 }
 
-// summaryExclusion leaves out of the summary the findings a vulnerability policy excludes
-// and those an exception active at now covers.
-func summaryExclusion(policyExcluded map[string]bool, exceptions []vulnerabilityException, project *uuid.UUID, now time.Time) func(vulnerabilityFinder.Vulnerability) bool {
+// summaryExclusion leaves out of the summary the findings an exception active at now covers.
+func summaryExclusion(exceptions []vulnerabilityException, project *uuid.UUID, now time.Time) func(vulnerabilityFinder.Vulnerability) bool {
 	return func(v vulnerabilityFinder.Vulnerability) bool {
-		if policyExcluded[v.VulnerabilityId] {
-			return true
-		}
 		for _, e := range exceptions {
 			if exceptionMatches(e, v, project, now) {
 				return true

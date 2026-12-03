@@ -220,15 +220,11 @@ func startAnalysis(databases *boilerplates.PluginDatabases, dispatcherMessage ty
 	// Build vuln summary for notifier
 	if vulnOutput.AnalysisInfo.Status == codeclarity.SUCCESS {
 		logFields := logrus.Fields{"analysis_id": dispatcherMessage.AnalysisId.String(), "project_id": project.Id.String()}
-		excluded, err := policyExcludedVulnerabilities(context.Background(), databases.Codeclarity, analysis_document, config.Name)
-		if err != nil {
-			logrus.WithFields(logFields).WithError(err).Warn("Could not read the analysis vulnerability policies")
-		}
 		exceptions, err := analysisExceptions(context.Background(), databases.Codeclarity, analysis_document)
 		if err != nil {
 			logrus.WithFields(logFields).WithError(err).Warn("Could not read the project vulnerability exceptions")
 		}
-		summary := buildVulnSummary(vulnOutput.WorkSpaces, summaryExclusion(excluded, exceptions, analysis_document.ProjectId, time.Now()))
+		summary := buildVulnSummary(vulnOutput.WorkSpaces, summaryExclusion(exceptions, analysis_document.ProjectId, time.Now()))
 		logrus.WithFields(logFields).WithFields(logrus.Fields{
 			"total": summary.Total, "max_severity": summary.MaxSeverity, "hidden_counts": summary.HiddenCounts,
 		}).Info("Notification summary built")
