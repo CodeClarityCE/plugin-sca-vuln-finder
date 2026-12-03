@@ -140,7 +140,7 @@ func TestNotificationSummaryLeavesExceptedFindingsOut(t *testing.T) {
 		{ProjectId: &otherProject, VulnerabilityId: "CVE-5", CreatedOn: created},
 	}
 
-	summary := buildVulnSummary(workspaces, summaryExclusion(nil, exceptions, &project, now))
+	summary := buildVulnSummary(workspaces, summaryExclusion(exceptions, &project, now))
 
 	assert.Equal(t, 4, summary.Total)
 	assert.Equal(t, map[string]int{"CRITICAL": 1, "HIGH": 0, "MEDIUM": 2, "LOW": 1, "NONE": 0}, summary.SeverityCounts)
@@ -151,23 +151,4 @@ func TestNotificationSummaryLeavesExceptedFindingsOut(t *testing.T) {
 	}
 	assert.Equal(t, []string{"CVE-1", "CVE-3", "CVE-4", "CVE-5"}, ids)
 	assert.Equal(t, "lodash-es", summary.Top[0].Dependency)
-}
-
-func TestNotificationSummaryAppliesPoliciesAndExceptionsTogether(t *testing.T) {
-	now := time.Now()
-	project := uuid.New()
-	workspaces := map[string]vulnerabilityFinder.Workspace{
-		".": {Vulnerabilities: []vulnerabilityFinder.Vulnerability{
-			instance("CVE-1", "lodash", 9.8, "CRITICAL"),
-			instance("CVE-2", "qs", 7.5, "HIGH"),
-			instance("CVE-3", "axios", 5.0, "MEDIUM"),
-		}},
-	}
-	exceptions := []vulnerabilityException{{ProjectId: &project, VulnerabilityId: "CVE-2", CreatedOn: now.Add(-time.Hour)}}
-
-	summary := buildVulnSummary(workspaces, summaryExclusion(map[string]bool{"CVE-1": true}, exceptions, &project, now))
-
-	assert.Equal(t, 1, summary.Total)
-	require.Len(t, summary.Top, 1)
-	assert.Equal(t, "CVE-3", summary.Top[0].VulnerabilityId)
 }
