@@ -220,11 +220,11 @@ func startAnalysis(databases *boilerplates.PluginDatabases, dispatcherMessage ty
 	// Build vuln summary for notifier
 	if vulnOutput.AnalysisInfo.Status == codeclarity.SUCCESS {
 		logFields := logrus.Fields{"analysis_id": dispatcherMessage.AnalysisId.String(), "project_id": project.Id.String()}
-		excluded, err := policyExcludedVulnerabilities(context.Background(), databases.Codeclarity, analysis_document, config.Name)
+		exceptions, err := analysisExceptions(context.Background(), databases.Codeclarity, analysis_document)
 		if err != nil {
-			logrus.WithFields(logFields).WithError(err).Warn("Could not read the analysis vulnerability policies")
+			logrus.WithFields(logFields).WithError(err).Warn("Could not read the project vulnerability exceptions")
 		}
-		summary := buildVulnSummary(vulnOutput.WorkSpaces, excluded)
+		summary := buildVulnSummary(vulnOutput.WorkSpaces, summaryExclusion(exceptions, analysis_document.ProjectId, time.Now()))
 		logrus.WithFields(logFields).WithFields(logrus.Fields{
 			"total": summary.Total, "max_severity": summary.MaxSeverity, "hidden_counts": summary.HiddenCounts,
 		}).Info("Notification summary built")
@@ -272,8 +272,8 @@ type vulnSummary struct {
 }
 
 // buildVulnSummary counts each vulnerability once at its worst severity, leaving out the
-// instances the default view hides and the vulnerabilities a vulnerability policy excludes.
-func buildVulnSummary(workspaces map[string]vulnerabilityFinder.Workspace, excluded map[string]bool) vulnSummary {
+// instances the default view hides and the instances excluded says to leave out.
+func buildVulnSummary(workspaces map[string]vulnerabilityFinder.Workspace, excluded func(vulnerabilityFinder.Vulnerability) bool) vulnSummary {
 	summary := vulnSummary{
 		SeverityCounts: map[string]int{"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0, "NONE": 0},
 		MaxSeverity:    "NONE",
@@ -283,7 +283,7 @@ func buildVulnSummary(workspaces map[string]vulnerabilityFinder.Workspace, exclu
 	hiddenAs := map[string]map[string]bool{}
 	for _, ws := range workspaces {
 		for _, v := range ws.Vulnerabilities {
-			if excluded[v.VulnerabilityId] {
+			if excluded != nil && excluded(v) {
 				continue
 			}
 			if hidden, _ := instanceStatus(v.SourceVerdicts, v.Ecosystem); hidden != "" {
