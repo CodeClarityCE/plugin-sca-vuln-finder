@@ -27,6 +27,18 @@ type vulnerabilityException struct {
 	ExpiresOn       *time.Time `bun:"expires_on"`
 }
 
+// activeNowSQL is exceptionActive's rule in SQL at now(): created, and neither ended nor expired.
+const activeNowSQL = `e.created_on <= now()
+	AND (e.ended_on IS NULL OR e.ended_on > now())
+	AND (e.expires_on IS NULL OR e.expires_on > now())`
+
+// exceptionActive reports whether the exception applies at now; activeNowSQL is the same rule in SQL.
+func exceptionActive(e vulnerabilityException, now time.Time) bool {
+	return !e.CreatedOn.After(now) &&
+		(e.EndedOn == nil || e.EndedOn.After(now)) &&
+		(e.ExpiresOn == nil || e.ExpiresOn.After(now))
+}
+
 // analysisExceptions reads the exceptions active now that apply to the analysis's project:
 // its own and the organization-wide ones.
 func analysisExceptions(ctx context.Context, db *bun.DB, analysis codeclarity.Analysis) ([]vulnerabilityException, error) {
@@ -34,9 +46,7 @@ func analysisExceptions(ctx context.Context, db *bun.DB, analysis codeclarity.An
 	query := db.NewSelect().
 		Model(&exceptions).
 		Where(`e."organizationId" = ?`, analysis.OrganizationId).
-		Where("e.created_on <= now()").
-		Where("(e.ended_on IS NULL OR e.ended_on > now())").
-		Where("(e.expires_on IS NULL OR e.expires_on > now())")
+		Where(activeNowSQL)
 	if analysis.ProjectId != nil {
 		query = query.Where(`(e."projectId" IS NULL OR e."projectId" = ?)`, *analysis.ProjectId)
 	} else {
@@ -52,7 +62,7 @@ func exceptionMatches(e vulnerabilityException, v vulnerabilityFinder.Vulnerabil
 	if e.ProjectId != nil && (project == nil || *e.ProjectId != *project) {
 		return false
 	}
-	if e.CreatedOn.After(now) || (e.EndedOn != nil && !e.EndedOn.After(now)) || (e.ExpiresOn != nil && !e.ExpiresOn.After(now)) {
+	if !exceptionActive(e, now) {
 		return false
 	}
 	if e.Package != nil && *e.Package != v.AffectedDependency {
