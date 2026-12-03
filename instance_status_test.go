@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"testing"
+	"time"
 
 	vulnerabilityFinder "github.com/CodeClarityCE/plugin-sca-vuln-finder/src/types"
 	codeclarity "github.com/CodeClarityCE/utility-types/codeclarity_db"
@@ -109,7 +110,7 @@ func TestNotificationSummaryLeavesPolicyExcludedVulnerabilitiesOut(t *testing.T)
 		}},
 	}
 
-	summary := buildVulnSummary(workspaces, map[string]bool{"CVE-1": true})
+	summary := buildVulnSummary(workspaces, summaryExclusion(map[string]bool{"CVE-1": true}, nil, nil, time.Now()))
 
 	assert.Equal(t, 1, summary.Total)
 	assert.Equal(t, "MEDIUM", summary.MaxSeverity)
