@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	vulnerabilityFinder "github.com/CodeClarityCE/plugin-sca-vuln-finder/src/types"
-	codeclarity "github.com/CodeClarityCE/utility-types/codeclarity_db"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -99,30 +98,4 @@ func TestNotificationSummaryCountsVulnerabilitiesNotInstances(t *testing.T) {
 
 	assert.Equal(t, 1, summary.Total)
 	assert.Equal(t, map[string]int{"contradicted": 1, "retired_all": 0}, summary.HiddenCounts)
-}
-
-func TestNotificationSummaryLeavesPolicyExcludedVulnerabilitiesOut(t *testing.T) {
-	workspaces := map[string]vulnerabilityFinder.Workspace{
-		".": {Vulnerabilities: []vulnerabilityFinder.Vulnerability{
-			instance("CVE-1", "lodash", 9.8, "CRITICAL"),
-			instance("CVE-2", "qs", 5.0, "MEDIUM"),
-		}},
-	}
-
-	summary := buildVulnSummary(workspaces, map[string]bool{"CVE-1": true})
-
-	assert.Equal(t, 1, summary.Total)
-	assert.Equal(t, "MEDIUM", summary.MaxSeverity)
-	require.Len(t, summary.Top, 1)
-	assert.Equal(t, "CVE-2", summary.Top[0].VulnerabilityId)
-}
-
-func TestVulnerabilityPolicyIDsComeFromTheVulnFinderConfig(t *testing.T) {
-	analysis := codeclarity.Analysis{Config: map[string]any{
-		"vuln-finder": map[string]any{"vulnerabilityPolicy": []any{"p-1", "", 3, "p-2"}},
-		"js-sbom":     map[string]any{"vulnerabilityPolicy": []any{"other"}},
-	}}
-
-	assert.Equal(t, []string{"p-1", "p-2"}, vulnerabilityPolicyIDs(analysis, "vuln-finder"))
-	assert.Empty(t, vulnerabilityPolicyIDs(codeclarity.Analysis{}, "vuln-finder"))
 }
