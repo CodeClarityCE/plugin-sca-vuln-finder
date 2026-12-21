@@ -3,12 +3,12 @@ module github.com/CodeClarityCE/plugin-sca-vuln-finder
 go 1.27.5
 
 require (
-	github.com/CodeClarityCE/plugin-sbom-javascript v0.0.39-alpha
-	github.com/CodeClarityCE/service-knowledge v0.0.46-alpha
-	github.com/CodeClarityCE/utility-amqp-helper v0.0.26-alpha
-	github.com/CodeClarityCE/utility-boilerplates v0.0.22-alpha
-	github.com/CodeClarityCE/utility-node-semver v0.0.18-alpha
-	github.com/CodeClarityCE/utility-types v0.0.33-alpha
+	github.com/CodeClarityCE/plugin-sbom-javascript v0.0.40-alpha
+	github.com/CodeClarityCE/service-knowledge v0.0.47-alpha
+	github.com/CodeClarityCE/utility-amqp-helper v0.0.27-alpha
+	github.com/CodeClarityCE/utility-boilerplates v0.0.23-alpha
+	github.com/CodeClarityCE/utility-node-semver v0.0.19-alpha
+	github.com/CodeClarityCE/utility-types v0.0.34-alpha
 	github.com/google/uuid v1.6.0
 	github.com/package-url/packageurl-go v0.1.7
 	github.com/pandatix/go-cvss v0.6.4
@@ -20,7 +20,7 @@ require (
 )
 
 require (
-	github.com/CodeClarityCE/utility-dbhelper v0.0.29-alpha // indirect
+	github.com/CodeClarityCE/utility-dbhelper v0.0.30-alpha // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
